@@ -108,13 +108,16 @@ class ClassResult:
     name: str
     downtime_h_yr: float
     availability: float
-    nines: float
+    nines: float    # Legacy plotting sentinel 9.0 if availability == 1.0
     ettr_h: float                   # mean restore time per down episode
     episodes_per_year: float
     # Usable-capacity fraction: charges full-down hours, degraded
     # local-autonomy hours (at 1 - degraded_retention), and -- for
     # capacity-weighted classes -- partial-capacity hours on the bond.
     retention: float
+    # Total merged down intervals across sampled years. Keep the exact
+    # count because rounding the annual rate loses rare episodes.
+    episodes: int | None = None  # omitted by older callers
 
 
 @dataclass
@@ -286,8 +289,14 @@ def _class_down(c: ResilienceClass, ty: TransportYear) -> list[Interval]:
     return ty.hard
 
 
+def _validate_years(years: int) -> None:
+    if type(years) is not int or years <= 0:
+        raise ValueError("years must be a positive integer")
+
+
 def simulate(p: Policy, years: int = 2000, seed: int = 7,
              storm: StormConfig = StormConfig()) -> Result:
+    _validate_years(years)
     rng = random.Random(seed)
     res = Result(p.name, p.label, years, round(p.monthly_usd(), 0))
     acc = {c.name: {"down": 0.0, "episodes": 0, "ep_h": 0.0, "deg": 0.0,
@@ -377,6 +386,7 @@ def simulate(p: Policy, years: int = 2000, seed: int = 7,
             ettr_h=round(a["ep_h"] / a["episodes"], 2) if a["episodes"]
             else 0.0,
             episodes_per_year=round(a["episodes"] / years, 2),
+            episodes=a["episodes"],
             retention=round(retention, 5),
         )
     return res
@@ -391,4 +401,5 @@ def _nines(avail: float) -> float:
 
 def ladder(policies, years: int = 2000, seed: int = 7,
            storm: StormConfig = StormConfig()) -> list[Result]:
+    _validate_years(years)
     return [simulate(p, years, seed, storm) for p in policies]
