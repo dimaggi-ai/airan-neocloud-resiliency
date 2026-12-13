@@ -26,6 +26,18 @@ Decomposed by cause: bonding (P3) eliminates the connectivity share of tenant do
 
 P0→P4 is ~1.5 additional nines of tenant availability for $2,120/month. The best-value transport rung is the cheapest one (bonding, $400); the decisive rung is the generator; the worst $/nine on the board is the second fiber — $1,500 for what E-band delivers at $800 and bonding approximates at $400.
 
+[S] **SIMULATED · seed sensitivity · 2026-12-13.** At 2,000 simulated years
+per policy and seed, the R2 availability gain from P0 to P4 averaged
+**1.503 nines** (sample SD 0.074, observed range 1.40–1.66). The default seed 7 gave
+1.43 nines, displayed as **1.4** by the CLI. The range describes variation
+across 16 seeds under fixed assumptions. It gives no confidence interval or
+field guarantee.
+
+To reproduce, for each `s` in `range(1, 17)`, evaluate
+[`simulate(policy, years=2000, seed=s).classes["R2"].nines`](resiliency/sim.py)
+for [P0 and P4](resiliency/policies.py). Subtract P0 from P4 for the same seed
+using the two-decimal values returned by the model.
+
 ## Quickstart
 
 ```

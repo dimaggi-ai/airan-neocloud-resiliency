@@ -40,7 +40,7 @@
     "README.md": {
       "source_type": "model-assumption",
       "location": "README.md",
-      "version_date": "2026-09-10 closure working tree; SHA-256 bound below | 2026-12-13 documented horizon refusal and finite-run reporting after rerunning the seeded validation registry.",
+      "version_date": "2026-09-10 closure working tree; SHA-256 bound below | 2026-12-13 documented horizon refusal and finite-run reporting after rerunning the seeded validation registry. | 2026-12-13 added the 16-seed R2 sensitivity check.",
       "license_or_reuse": "Repository-authored analysis; third-party facts referenced, no new external raw data redistributed",
       "scope": "Local authoritative definition or claim. External provenance retained in SOURCES/REFERENCES and inline citations; scenario choices are not empirical measurements."
     }
@@ -262,7 +262,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "18fd8425334e5ff62506f0968e73f201042193c805dcf0c14f7ee40be07ccf19"
+      "sha256": "9168d7cdaf220c08ac08f73ba72c001fe77d7522253d1e61dfbde5b9f568a3a0"
     }
   ]
 }
