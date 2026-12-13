@@ -49,6 +49,16 @@ simulate(P2, years=2000, storm=hurricane_coast).classes["R2"].nines
 years. The CLI exits with code 2 on an invalid horizon. `simulate` and
 `ladder` raise `ValueError` before sampling. With no outage observed for a
 class the CLI labels that outcome and omits any gain that depends on it.
+The ladder also withholds the P0 to P4 gain below 2,000 simulated years
+per policy, the horizon used for [multi-seed validation](validation.py).
+This is a reporting choice. It does not establish statistical precision.
+For example, `ladder --years 5 --seed 1` and `ladder --years 10 --seed 1`
+each have just one simulated R2 outage on P4. The CLI prints the exact
+endpoint counts and labels single-seed estimates. To assess variability,
+rerun with independent seeds. No confidence interval is estimated.
+
+`ClassResult.episodes` counts merged down intervals across sampled years.
+Do not infer this count from the rounded annual rate.
 For compatibility with the plotting code, `ClassResult.nines` still returns
 a sentinel of 9.0 when `availability == 1.0`. Exclude those cases from
 numerical comparisons. A finite run cannot establish an availability

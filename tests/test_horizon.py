@@ -43,3 +43,38 @@ class TestHorizon(unittest.TestCase):
         self.assertIn("no outage", text)
         self.assertNotIn("9.0 nines", text)
         self.assertNotIn("extra nines", text)
+
+    def test_sparse_endpoint_gain_suppressed_even_with_outages(self):
+        for years, count in ((5, 25), (10, 57)):
+            with self.subTest(years=years), contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(main(["ladder", "--years", str(years), "--seed", "1"]), 0)
+                text = out.getvalue()
+                self.assertIn("SIMULATED", text)
+                self.assertIn("uncertainty not quantified", text)
+                self.assertIn(f"R2 outage episodes: P0 {count}, P4 1", text)
+                self.assertIn("R2 gain unavailable", text)
+                self.assertIn("2,000", text)
+                self.assertNotIn("extra nines", text)
+
+    def test_total_counts_are_not_recovered_from_rounded_rates(self):
+        from resiliency.policies import P4
+        r2 = simulate(P4, years=7, seed=4).classes["R2"]
+        self.assertEqual(r2.episodes, 2)
+        self.assertNotEqual(r2.episodes_per_year * 7, r2.episodes)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(main(["policy", "-p", "P4", "--years", "7", "--seed", "4"]), 0)
+        self.assertIn("2 total episodes", out.getvalue())
+        self.assertIn("uncertainty not quantified", out.getvalue())
+
+    def test_comparison_horizon_and_recovery(self):
+        from validation import YEARS
+        self.assertEqual(YEARS, 2000)
+        for years in (YEARS - 1, YEARS):
+            with self.subTest(years=years), contextlib.redirect_stdout(io.StringIO()) as out:
+                args = ["ladder"] if years == YEARS else ["ladder", "--years", str(years)]
+                self.assertEqual(main(args), 0)
+                text = out.getvalue()
+                self.assertIn("R2 outage episodes", text)
+                self.assertIn("uncertainty not quantified", text)
+                self.assertEqual("extra nines" in text, years == YEARS)
+                self.assertEqual("R2 gain unavailable" in text, years < YEARS)

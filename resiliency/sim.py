@@ -115,6 +115,9 @@ class ClassResult:
     # local-autonomy hours (at 1 - degraded_retention), and -- for
     # capacity-weighted classes -- partial-capacity hours on the bond.
     retention: float
+    # Total merged down intervals across sampled years. Keep the exact
+    # count because rounding the annual rate loses rare episodes.
+    episodes: int | None = None  # omitted by older callers
 
 
 @dataclass
@@ -383,6 +386,7 @@ def simulate(p: Policy, years: int = 2000, seed: int = 7,
             ettr_h=round(a["ep_h"] / a["episodes"], 2) if a["episodes"]
             else 0.0,
             episodes_per_year=round(a["episodes"] / years, 2),
+            episodes=a["episodes"],
             retention=round(retention, 5),
         )
     return res
