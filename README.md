@@ -45,6 +45,19 @@ hurricane_coast = StormConfig(rate_per_year=2.5, mean_duration_h=36.0)
 simulate(P2, years=2000, storm=hurricane_coast).classes["R2"].nines
 ```
 
+**SIMULATED · horizon (2026-12-13).** Use a positive integer number of
+years. The CLI exits with code 2 on an invalid horizon. `simulate` and
+`ladder` raise `ValueError` before sampling. With no outage observed for a
+class the CLI labels that outcome and omits any gain that depends on it.
+For compatibility with the plotting code, `ClassResult.nines` still returns
+a sentinel of 9.0 when `availability == 1.0`. Exclude those cases from
+numerical comparisons. A finite run cannot establish an availability
+guarantee. Retention describes a site scenario, without qualifying a
+compute fabric.
+
+Run `python3 -m unittest discover -s tests -p test_horizon.py -v` for
+the short-horizon cases and a corrected run.
+
 ## The validation project
 
 Every headline above is a Monte Carlo result, and a Monte Carlo result
@@ -103,7 +116,7 @@ make validation   # 8 seeds x 2,000 simulated years, ~8 s
 ## Reproduce
 
 ```
-make test        # the registry, then 41 tests: eligibility, monotonicity,
+make test        # registry and tests for eligibility, monotonicity,
                  # findings, and the negative controls above
 make figures     # regenerates figures/ (needs matplotlib)
 ```

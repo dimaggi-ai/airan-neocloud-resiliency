@@ -11,11 +11,13 @@ import sys
 
 from .classes import CLASSES
 from .policies import LADDER, policy
-from .sim import StormConfig, ladder, simulate
+from .sim import _validate_years, ladder, simulate
 from .transports import CATALOG
 
 
 def _fmt_avail(cr) -> str:
+    if cr.availability == 1.0:
+        return "100% (no outage)"
     pct = cr.availability * 100
     return f"{pct:.4f}% ({cr.nines:.1f} nines)"
 
@@ -36,6 +38,9 @@ def _cmd_ladder(args) -> int:
         row += f"{r.classes['R2'].retention * 100:.3f}%"
         print(row)
         print(f"         ({r.label})")
+    if any(r.classes["R2"].availability == 1.0 for r in (base, results[-1])):
+        print("\nR2 gain unavailable. At least one endpoint had no outage in this run.")
+        return 0
     r2_gain = (results[-1].classes["R2"].nines
                - base.classes["R2"].nines)
     dollars = results[-1].monthly_usd - base.monthly_usd
@@ -89,6 +94,11 @@ def main(argv=None) -> int:
         s.add_argument("--seed", type=int, default=7)
 
     args = ap.parse_args(argv)
+    if args.cmd in ("ladder", "policy"):
+        try:
+            _validate_years(args.years)
+        except ValueError as exc:
+            ap.error(str(exc))
     return {"ladder": _cmd_ladder, "policy": _cmd_policy,
             "transports": _cmd_transports}[args.cmd](args)
 
