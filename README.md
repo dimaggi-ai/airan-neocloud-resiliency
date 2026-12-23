@@ -26,6 +26,18 @@ Decomposed by cause: bonding (P3) eliminates the connectivity share of tenant do
 
 P0→P4 is ~1.5 additional nines of tenant availability for $2,120/month. The best-value transport rung is the cheapest one (bonding, $400); the decisive rung is the generator; the worst $/nine on the board is the second fiber — $1,500 for what E-band delivers at $800 and bonding approximates at $400.
 
+[S] **SIMULATED · seed sensitivity · 2026-12-13.** At 2,000 simulated years
+per policy and seed, the R2 availability gain from P0 to P4 averaged
+**1.503 nines** (sample SD 0.074, observed range 1.40–1.66). The default seed 7 gave
+1.43 nines, displayed as **1.4** by the CLI. The range describes variation
+across 16 seeds under fixed assumptions. It gives no confidence interval or
+field guarantee.
+
+To reproduce, for each `s` in `range(1, 17)`, evaluate
+[`simulate(policy, years=2000, seed=s).classes["R2"].nines`](resiliency/sim.py)
+for [P0 and P4](resiliency/policies.py). Subtract P0 from P4 for the same seed
+using the two-decimal values returned by the model.
+
 ## Quickstart
 
 ```
@@ -44,6 +56,29 @@ from resiliency.sim import StormConfig, simulate
 hurricane_coast = StormConfig(rate_per_year=2.5, mean_duration_h=36.0)
 simulate(P2, years=2000, storm=hurricane_coast).classes["R2"].nines
 ```
+
+**SIMULATED · horizon (2026-12-13).** Use a positive integer number of
+years. The CLI exits with code 2 on an invalid horizon. `simulate` and
+`ladder` raise `ValueError` before sampling. With no outage observed for a
+class the CLI labels that outcome and omits any gain that depends on it.
+The ladder also withholds the P0 to P4 gain below 2,000 simulated years
+per policy, the horizon used for [multi-seed validation](validation.py).
+This is a reporting choice. It does not establish statistical precision.
+For example, `ladder --years 5 --seed 1` and `ladder --years 10 --seed 1`
+each have just one simulated R2 outage on P4. The CLI prints the exact
+endpoint counts and labels single-seed estimates. To assess variability,
+rerun with independent seeds. No confidence interval is estimated.
+
+`ClassResult.episodes` counts merged down intervals across sampled years.
+Do not infer this count from the rounded annual rate.
+For compatibility with the plotting code, `ClassResult.nines` still returns
+a sentinel of 9.0 when `availability == 1.0`. Exclude those cases from
+numerical comparisons. A finite run cannot establish an availability
+guarantee. Retention describes a site scenario, without qualifying a
+compute fabric.
+
+Run `python3 -m unittest discover -s tests -p test_horizon.py -v` for
+the short-horizon cases and a corrected run.
 
 ## The validation project
 
@@ -103,7 +138,7 @@ make validation   # 8 seeds x 2,000 simulated years, ~8 s
 ## Reproduce
 
 ```
-make test        # the registry, then 41 tests: eligibility, monotonicity,
+make test        # registry and tests for eligibility, monotonicity,
                  # findings, and the negative controls above
 make figures     # regenerates figures/ (needs matplotlib)
 ```
